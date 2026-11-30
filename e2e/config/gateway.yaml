@@ -1,0 +1,45 @@
+---
+# Configuration shared by every agent gateway of the rig. Each gateway sets the rest in 'compose.yaml' with
+# JARVIS_* variables: JARVIS_SERVICE_BASE_URL, JARVIS_PROTECTED_AGENT_PROTOCOL, JARVIS_PROTECTED_AGENT_BASE_URL and
+# JARVIS_PROTECTED_AGENT_AUTHENTICATION_{CLIENT_ID,CLIENT_SECRET,AUDIENCES}.
+service:
+  port: 8888
+  environment: local
+  log_level: debug
+
+__additional_config_paths:
+  - egress.yaml
+
+# The mock identity provider of 'fakes'
+identity_provider:
+  base_url: http://fakes:8080
+  introspect_endpoint: /introspect
+  client_credential_endpoint: /token
+  exchange_endpoint: /token
+  openid_configuration_url: http://fakes:8080/.well-known/openid-configuration
+  issuer: http://fakes:8080
+
+protected_agent:
+  authentication:
+    type: credentials
+
+token_service:
+  base_url: http://token-service:8080
+  exchange_endpoint: /oauth2/token
+  introspect_endpoint: /oauth2/introspect
+  audience: agent-gateway
+  client_auth:
+    type: client_secret_basic
+    client_id: agent-gateway
+    client_secret: e2e-token-service-secret # skipcq: SCT-A000 - test value of the rig
+
+# The platform stub of 'fakes'
+authzen:
+  base_url: http://fakes:8080/access/v1
+  action: CAN_TRIGGER
+  capabilities:
+    enabled: false # no /search/resource calls, the tools list is not filtered
+
+contx_iq:
+  base_url: http://fakes:8080/contx-iq/v1
+  app_agent_credentials_token: e2e

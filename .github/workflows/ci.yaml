@@ -17,8 +17,9 @@ concurrency:
 
 # Each language is checked by its reusable '<language>.yaml' workflow, called only when its files changed
 # (filters in '.github/paths-filter.yaml').
+# The e2e tests of a language ('e2e.yaml') run when its files or the e2e rig changed.
 # The '<Language>' gate jobs are the required status checks, independent of the job names and matrices of the workflows.
-# To add a language: a filter, an output, a job calling its workflow, and a gate job.
+# To add a language: a filter, an output, a job calling its workflow, an e2e job, and a gate job.
 jobs:
   changes:
     name: Detect changes
@@ -29,7 +30,13 @@ jobs:
     outputs:
       # manual runs check every language
       python: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.python == 'true' }}
+      python-e2e: >-
+        ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.python == 'true' ||
+        steps.filter.outputs.e2e == 'true' }}
       typescript: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.typescript == 'true' }}
+      typescript-e2e: >-
+        ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.typescript == 'true' ||
+        steps.filter.outputs.e2e == 'true' }}
     steps:
       - name: actions/checkout
         uses: indykite/.github/.github/actions/git-checkout@master # actions/checkout with dynamic fetch-depth resolution
@@ -51,19 +58,30 @@ jobs:
     uses: ./.github/workflows/python.yaml
     secrets: inherit
 
+  python-e2e:
+    name: Python E2E
+    needs: [changes, python]
+    # also when only the rig changed and the Python CI was skipped
+    if: ${{ !cancelled() && needs.changes.outputs.python-e2e == 'true' && needs.python.result != 'failure' }}
+    uses: ./.github/workflows/e2e.yaml
+    with:
+      language: python
+
   python-gate:
     name: Python
     if: always()
-    needs: [changes, python]
+    needs: [changes, python, python-e2e]
     runs-on: ubuntu-slim
     steps:
       - name: Check results
         env:
           CHANGES: ${{ needs.changes.result }}
           RESULT: ${{ needs.python.result }}
+          E2E: ${{ needs.python-e2e.result }}
         run: |-
-          echo "changes: ${CHANGES}, python: ${RESULT}"
-          [[ "${CHANGES}" == "success" && ("${RESULT}" == "success" || "${RESULT}" == "skipped") ]]
+          echo "changes: ${CHANGES}, python: ${RESULT}, e2e: ${E2E}"
+          [[ "${CHANGES}" == "success" && ("${RESULT}" == "success" || "${RESULT}" == "skipped") &&
+            ("${E2E}" == "success" || "${E2E}" == "skipped") ]]
 
   #
   # TypeScript
@@ -74,16 +92,27 @@ jobs:
     uses: ./.github/workflows/typescript.yaml
     secrets: inherit
 
+  typescript-e2e:
+    name: TypeScript E2E
+    needs: [changes, typescript]
+    # also when only the rig changed and the TypeScript CI was skipped
+    if: ${{ !cancelled() && needs.changes.outputs.typescript-e2e == 'true' && needs.typescript.result != 'failure' }}
+    uses: ./.github/workflows/e2e.yaml
+    with:
+      language: typescript
+
   typescript-gate:
     name: TypeScript
     if: always()
-    needs: [changes, typescript]
+    needs: [changes, typescript, typescript-e2e]
     runs-on: ubuntu-slim
     steps:
       - name: Check results
         env:
           CHANGES: ${{ needs.changes.result }}
           RESULT: ${{ needs.typescript.result }}
+          E2E: ${{ needs.typescript-e2e.result }}
         run: |-
-          echo "changes: ${CHANGES}, typescript: ${RESULT}"
-          [[ "${CHANGES}" == "success" && ("${RESULT}" == "success" || "${RESULT}" == "skipped") ]]
+          echo "changes: ${CHANGES}, typescript: ${RESULT}, e2e: ${E2E}"
+          [[ "${CHANGES}" == "success" && ("${RESULT}" == "success" || "${RESULT}" == "skipped") &&
+            ("${E2E}" == "success" || "${E2E}" == "skipped") ]]

@@ -7,6 +7,8 @@
 # Environments
 .env
 .env.*
+# holds only the pinned version of the IAG images
+!e2e/.env
 
 #
 # Python
@@ -39,3 +41,7 @@ pnpm-debug.log*
 
 # Local notes, plans and reviews
 .private/
+
+#
+# E2E
+e2e/results/
