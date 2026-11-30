@@ -1,0 +1,44 @@
+meta {
+  name: SendMessage mcp_tool data part
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{gwAgentHost}}/
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{agentUserToken}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "SendMessage",
+    "params": {
+      "configuration": {"returnImmediately": false},
+      "message": {"messageId": "e2e-1", "role": "ROLE_USER", "parts": [{"data": {"mcp_tool": "echo", "arguments": {"text": "hello from T4"}}}]}
+    }
+  }
+}
+
+script:post-response {
+  const { json, a2aText } = require("./lib/e2e.js");
+
+  test("Status code is 200", function () {
+    expect(res.status).to.equal(200);
+    expect(json(res.body).error).to.be.undefined;
+  });
+
+  test("The reply of the target reaches the user", function () {
+    expect(a2aText(res.body)).to.equal("hello from T4");
+  });
+}

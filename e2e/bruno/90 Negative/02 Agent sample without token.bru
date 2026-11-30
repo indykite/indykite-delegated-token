@@ -1,0 +1,26 @@
+meta {
+  name: Agent sample without token
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{gwAgentHost}}/
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "SendMessage",
+    "params": {"message": {"messageId": "e2e-negative", "role": "ROLE_USER", "parts": [{"text": "hello"}]}}
+  }
+}
+
+script:post-response {
+  test("Status code is 401", function () {
+    expect(res.status).to.equal(401);
+  });
+}

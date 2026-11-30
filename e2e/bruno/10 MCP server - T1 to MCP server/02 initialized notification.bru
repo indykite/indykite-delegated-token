@@ -1,0 +1,39 @@
+meta {
+  name: initialized notification
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{gwMcpHost}}/mcp
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{mcpUserToken}}
+}
+
+headers {
+  Accept: application/json, text/event-stream
+  Mcp-Protocol-Version: 2025-11-25
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "method": "notifications/initialized"
+  }
+}
+
+script:pre-request {
+  const { useMcpSession } = require("./lib/e2e.js");
+
+  useMcpSession(bru, req);
+}
+
+script:post-response {
+  test("Status code is 202", function () {
+    expect(res.status).to.equal(202);
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Reset echo-a2a inbox
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{echoA2aHost}}/inbox/reset
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("Status code is 2xx", function () {
+    expect(res.status).to.be.within(200, 299);
+  });
+}

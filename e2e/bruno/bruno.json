@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "indykite-delegated-token e2e",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

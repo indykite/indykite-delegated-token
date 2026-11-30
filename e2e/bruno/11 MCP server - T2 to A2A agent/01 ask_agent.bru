@@ -1,0 +1,48 @@
+meta {
+  name: ask_agent
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{gwMcpHost}}/mcp
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{mcpUserToken}}
+}
+
+headers {
+  Accept: application/json, text/event-stream
+  Mcp-Protocol-Version: 2025-11-25
+}
+
+body:json {
+  {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {"name": "ask_agent", "arguments": {"text": "hello from T2"}}
+  }
+}
+
+script:pre-request {
+  const { useMcpSession } = require("./lib/e2e.js");
+
+  useMcpSession(bru, req);
+}
+
+script:post-response {
+  const { mcpMessage, mcpText } = require("./lib/e2e.js");
+
+  test("Status code is 200", function () {
+    expect(res.status).to.equal(200);
+  });
+
+  test("The reply of the target reaches the user", function () {
+    expect(mcpMessage(res.body).result.isError ?? false).to.equal(false);
+    expect(mcpText(res.body)).to.equal("hello from T2");
+  });
+}

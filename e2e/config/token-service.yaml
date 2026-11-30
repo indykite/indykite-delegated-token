@@ -1,0 +1,36 @@
+---
+# Token service of the rig. It validates the tokens of 'fakes' offline, with their JWKS.
+service:
+  port: 8080
+  environment: local
+  log_level: debug
+  base_url: http://token-service:8080 # the `iss` of the delegated tokens
+
+__additional_config_paths:
+  - egress.yaml
+
+idp:
+  audiences:
+    - agent-gateway # token_service.audience of the gateways
+  token_ttl: 5m
+  actor_type: Agent
+  client_auth:
+    type: client_secret_basic
+    client_id: agent-gateway
+    client_secret: e2e-token-service-secret # skipcq: SCT-A000 - test value of the rig
+  signing_keys:
+    # Test key of the rig, used nowhere else. skipcq: SCT-A000
+    - '{"kty":"EC","crv":"P-256","x":"7yr0pjDozdRcmCggpDupw05C34v8t6hehkIeWgf1lQk","y":"yETCW_OFMhx2pPlL2Dxj9narJw3e96drRrCDogc3VNI","d":"2yFVxFbdVcUXycJsyGDceLIIi0LfaJg1dnIIa4sga5g","alg":"ES256","kid":"e2e","use":"sig"}'
+
+token_introspection:
+  configurations:
+    fakes:
+      # Every token of 'fakes', user and client, has this audience
+      matcher:
+        type: jwt
+        issuer: http://fakes:8080
+        audience: agent-gateway
+      token_types: [subject_token, actor_token]
+      validation:
+        offline:
+          jwks_uri: http://fakes:8080/jwks.json
