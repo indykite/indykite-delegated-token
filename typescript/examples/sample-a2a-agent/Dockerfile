@@ -1,7 +1,7 @@
 # Sample A2A agent that propagates the delegated token, see 'agent.ts'.
 # Build from the 'typescript' folder, so the image installs the package from this checkout:
 #   docker build -f examples/sample-a2a-agent/Dockerfile -t indykite-delegated-token-sample-agent .
-FROM node:24-slim AS build
+FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
 
 WORKDIR /src
 RUN corepack enable
@@ -11,7 +11,7 @@ COPY tsconfig.json tsconfig.build.json LICENSE README.md ./
 COPY src ./src
 RUN pnpm pack --pack-destination /out && mv /out/*.tgz /out/indykite-delegated-token.tgz
 
-FROM node:24-slim
+FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
 
 WORKDIR /app
 COPY --from=build /out/indykite-delegated-token.tgz ./
