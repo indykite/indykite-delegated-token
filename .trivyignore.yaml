@@ -14,3 +14,18 @@ licenses:
       - "typescript/examples/**"
       - "typescript/dist/**"
     statement: IndyKite copyright header of first-party source code
+vulnerabilities:
+  - id: CVE-2026-45829
+    statement: 'See workflow run: https://github.com/indykite/indykite-delegated-token/actions/runs/46638868322; generated 2026-12-01T11:41:48Z by trivy-notify'
+  - id: CVE-2026-45833
+    statement: 'See workflow run: https://github.com/indykite/indykite-delegated-token/actions/runs/46638868322; generated 2026-12-01T11:41:48Z by trivy-notify'
+  - id: CVE-2026-45830
+    statement: 'See workflow run: https://github.com/indykite/indykite-delegated-token/actions/runs/46638868322; generated 2026-12-01T11:41:48Z by trivy-notify'
+  - id: CVE-2026-45831
+    statement: 'See workflow run: https://github.com/indykite/indykite-delegated-token/actions/runs/46638868322; generated 2026-12-01T11:41:48Z by trivy-notify'
+  - id: CVE-2026-118764
+    statement: 'See workflow run: https://github.com/indykite/indykite-delegated-token/actions/runs/46638868322; generated 2026-12-01T11:41:48Z by trivy-notify'
+  - id: CVE-2026-118773
+    statement: 'See workflow run: https://github.com/indykite/indykite-delegated-token/actions/runs/46638868322; generated 2026-12-01T11:41:48Z by trivy-notify'
+  - id: CVE-2026-41907
+    statement: 'See workflow run: https://github.com/indykite/indykite-delegated-token/actions/runs/46638868322; generated 2026-12-01T11:41:48Z by trivy-notify'
