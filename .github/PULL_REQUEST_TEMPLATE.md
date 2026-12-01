@@ -6,9 +6,10 @@ Bug fixes and new features should include tests.
 
 Contributors guide: ../contributing.md
 
-The PR title must follow Conventional Commits (feat:, fix:, chore:, ...) with the
-language as the scope when the change is for one language only, e.g. `feat(python): ...`.
-It becomes the squash-commit message that drives the release version.
+Pull requests are rebase-merged, so each commit lands on master as it is.
+Commit titles follow Conventional Commits (feat:, fix:, chore:, ...) without a
+scope, and release-please builds the release version from them. Squash fixup
+commits before the merge. The PR title uses the same format.
 -->
 
 # Checklist

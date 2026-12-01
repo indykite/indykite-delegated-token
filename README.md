@@ -24,7 +24,7 @@ A change to the behavior is made in every language in the same pull request.
 Each package follows [Semantic Versioning](https://semver.org/) and is released on its own,
 with its own version, tag and changelog (`<folder>/CHANGELOG.md`).
 Releases are prepared by [release-please](https://github.com/googleapis/release-please) from
-[Conventional Commits](https://www.conventionalcommits.org/); the commit scope is the language folder, e.g. `feat(python): ...`.
+[Conventional Commits](https://www.conventionalcommits.org/); a commit goes into the release of the package whose folder it changes.
 
 ## Contributing
 

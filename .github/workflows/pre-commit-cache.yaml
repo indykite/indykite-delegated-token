@@ -15,6 +15,10 @@ permissions:
   security-events: write # required for trivy to upload SARIF to GitHub Security tab (master only)
   actions: write # required for trivy to upload SBOM artifact (master only)
 
+concurrency:
+  group: pre-commit-cache
+  cancel-in-progress: true
+
 jobs:
   pre-commit:
     name: pre-commit-cache
