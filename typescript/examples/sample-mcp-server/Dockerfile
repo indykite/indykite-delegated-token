@@ -1,7 +1,7 @@
 # Sample MCP server that propagates the delegated token, see 'server.ts'.
 # Build from the 'typescript' folder, so the image installs the package from this checkout:
 #   docker build -f examples/sample-mcp-server/Dockerfile -t indykite-delegated-token-sample .
-FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS build
+FROM node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS build
 
 WORKDIR /src
 RUN corepack enable
@@ -11,7 +11,7 @@ COPY tsconfig.json tsconfig.build.json LICENSE README.md ./
 COPY src ./src
 RUN pnpm pack --pack-destination /out && mv /out/*.tgz /out/indykite-delegated-token.tgz
 
-FROM node:24-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+FROM node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f
 
 WORKDIR /app
 COPY --from=build /out/indykite-delegated-token.tgz ./

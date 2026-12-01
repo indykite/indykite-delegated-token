@@ -182,6 +182,8 @@ function connect(url: string, token: string | undefined, options: ConnectOptions
   const fetchImpl = token === undefined ? fetch : sendingToken(() => token);
   const legacyCompat = { enabled: options.legacy ?? false };
   const factory = new ClientFactory({
+    // The SDK declares the transport options as classes but does not export them: they can only be object literals
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     transports: [new JsonRpcTransportFactory({ fetchImpl, legacyCompat }), new RestTransportFactory({ fetchImpl })],
     preferredTransports: [options.binding ?? "JSONRPC"],
   });

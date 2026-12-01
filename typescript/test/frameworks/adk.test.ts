@@ -15,7 +15,7 @@
 // Google ADK (MCP SDK 1.x): `MCPToolset` with `delegatedTokenFetch()` in its `transportOptions`. ADK calls tools in
 // the caller's async context, so a direct tool call shows the same as an agent run.
 
-import { type BaseTool, type Context, MCPToolset } from "@google/adk";
+import { type BaseTool, Context, createSession, InvocationContext, MCPToolset, PluginManager } from "@google/adk";
 import { describe, it } from "vitest";
 
 import { delegatedTokenFetch } from "../../src/client/fetch.js";
@@ -38,7 +38,13 @@ async function echoTool(set: MCPToolset): Promise<BaseTool> {
 }
 
 // `MCPTool.runAsync` reads only `abortSignal` of the context
-const TOOL_CONTEXT = {} as Context;
+const TOOL_CONTEXT = new Context({
+  invocationContext: new InvocationContext({
+    invocationId: "test",
+    session: createSession({ id: "test", appName: "test" }),
+    pluginManager: new PluginManager(),
+  }),
+});
 
 describe("Google ADK", () => {
   it("sends each run's token to the announcing server only", () =>
