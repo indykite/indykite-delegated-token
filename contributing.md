@@ -71,12 +71,14 @@ Python 3.11+ and Node.js 22+ are required.
 Formatting and linting are enforced by [pre-commit](https://pre-commit.com/) hooks and by CI:
 ruff and mypy for Python (configuration in `python/pyproject.toml`), eslint, prettier and tsc for TypeScript.
 
-## Pull Request Titles
+## Commit Messages and Pull Request Titles
 
-PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`,
-`chore:`, ...). The squash-merged title becomes the commit message that drives automated releases
-(release-please). Each language is released on its own, so a change touches the version of the
-packages whose folders it changes. A `feat!:` or `BREAKING CHANGE:` marker produces a major version bump.
+Pull requests are rebase-merged, so each commit of a pull request lands on `master` as it is.
+Commit titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`,
+`chore:`, ...) without a scope, and they drive automated releases (release-please). Squash fixup
+commits into the commit they fix before the merge. Each language is released on its own, so a commit
+goes into the release of the packages whose folders it changes. A `feat!:` or `BREAKING CHANGE:`
+marker produces a major version bump. The pull request title uses the same format as a commit title.
 
 ## License
 

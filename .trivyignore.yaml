@@ -4,6 +4,7 @@ licenses:
   # the project's own copyright headers, not third-party findings
   - id: Apache-2.0
     paths:
+      - ".github/scripts/**"
       - "python/indykite_delegated_token/**"
       - "python/tests/**"
       - "python/examples/**"

@@ -18,7 +18,7 @@
 #   pre-commit install -t post-checkout -t commit-msg
 #
 # Prerequisites:
-#   brew install pre-commit yamlfmt yamllint actionlint markdownlint-cli2 shellcheck shfmt trivy uv pnpm
+#   brew install pre-commit yamlfmt yamllint actionlint markdownlint-cli2 shellcheck shfmt hadolint trivy uv pnpm
 #
 # Update hooks and their dependencies regularly via:
 #   (remote) pre-commit autoupdate --freeze --jobs $(getconf _NPROCESSORS_ONLN)
@@ -230,6 +230,16 @@ repos:
         files: ^typescript/.*\.[cm]?ts$
         pass_filenames: false
 
+  - repo: local
+    hooks:
+      - id: copilot-instructions
+        name: copilot-instructions
+        description: "Regenerates .github/instructions from .claude/rules, fails when they were out of date"
+        entry: .github/scripts/generate-copilot-instructions.sh
+        files: ^(\.claude/rules/|\.github/instructions/|\.github/scripts/generate-copilot-instructions\.sh$)
+        language: system
+        pass_filenames: false
+
   #
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
@@ -258,39 +268,36 @@ repos:
 
   #
   # YAML
-  # - repo: https://github.com/rhysd/actionlint <- "language: golang" slower & takes larger CI cache comparing to "system"
-  #   rev: v1.7.7
-  - repo: local
+  # The hooks run the tools of the brew line above ('language: system'), because the 'golang' and 'python' languages
+  # are slower and make the CI cache larger. The upstream repos are kept, so Renovate updates their revs.
+  - repo: https://github.com/rhysd/actionlint
+    rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # frozen: v1.7.12
     hooks:
       # place any overrides in '.actionlint.yaml' https://github.com/rhysd/actionlint/blob/main/docs/config.md
       #   args: ["-config-file=.actionlint.yaml"]
       - id: actionlint-system
         name: github-actionlint
-        language: system
-        entry: actionlint
-        types: [yaml]
-        files: ^\.github/workflows/
-  # - repo: https://github.com/google/yamlfmt <- "language: golang" slower & takes larger CI cache comparing to "system"
-  #   rev: v0.17.2
-  - repo: local
+  - repo: https://github.com/google/yamlfmt
+    rev: 21ca5323a9c87ee37a434e0ca908efc0a89daa07 # frozen: v0.21.0
     hooks:
       - id: yamlfmt
-        name: yamlfmt
         language: system
-        entry: yamlfmt
-        types: [yaml]
         exclude: (^|/)pnpm-lock\.yaml$
-  # - repo: https://github.com/adrienverge/yamllint <- "language: python" slower & takes larger CI cache comparing to "system"
-  #   rev: v1.37.1
-  - repo: local
+  - repo: https://github.com/adrienverge/yamllint
+    rev: cba56bcde1fdd01c1deb3f945e69764c291a6530 # frozen: v1.38.0
     hooks:
       - id: yamllint
-        name: yamllint
         language: system
-        entry: yamllint
-        types: [yaml]
-        exclude: (^|/)pnpm-lock\.yaml$
         args: ["--strict"]
+        exclude: (^|/)pnpm-lock\.yaml$
+
+  #
+  # Dockerfiles of the examples, settings in '.hadolint.yaml'
+  - repo: https://github.com/hadolint/hadolint # language: system
+    rev: 2eece55955ced00200be9729e9728cb7dacca505 # frozen: v2.15.1
+    hooks:
+      - id: hadolint
+        name: hadolint/dockerfile
 
   #
   # Markdown
