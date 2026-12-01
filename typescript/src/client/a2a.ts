@@ -149,6 +149,8 @@ export function delegatedTokenClientOptions(
   const { legacyCompat } = options;
   const transport = legacyCompat ? { fetchImpl, legacyCompat } : { fetchImpl };
   return ClientFactoryOptions.createFrom(base, {
+    // The SDK declares the transport options as classes but does not export them: they can only be object literals
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
     transports: [new JsonRpcTransportFactory(transport), new RestTransportFactory(transport)],
     clientConfig: { interceptors: [new DelegatedTokenInterceptor({ allowHttp: options.allowHttp })] },
   });
