@@ -2,9 +2,6 @@
 
 Python package for the delegated token propagation of the IndyKite Agent Gateway.
 
-> [!WARNING]
-> Work in progress, not published to PyPI yet.
-
 The agent gateway in front of an MCP server or an A2A agent sends the delegated token of the workflow in the
 `X-IK-Token` header. When that server or agent calls another MCP server or A2A agent through the next gateway, the
 call must carry the token too, or the gateway refuses it. This package does both halves:
@@ -13,7 +10,7 @@ call must carry the token too, or the gateway refuses it. This package does both
   request being handled available through `get_delegated_token()`;
 - **client side**: an HTTP client for MCP calls and an interceptor for A2A calls send it on, to the targets that
   announce the delegated token extension and to no others. Agent frameworks use the same clients, see
-  [Agent frameworks](#agent-frameworks).
+  [Agent frameworks](https://github.com/indykite/indykite-delegated-token/tree/master/python#agent-frameworks).
 
 ## Installation
 
@@ -381,9 +378,10 @@ async with http_client() as http, MCPStreamableHTTPTool("target", url=TARGET_MCP
 
 ## Examples
 
-[`examples/sample_mcp_server`](examples/sample_mcp_server) is a runnable MCP server (SDK 2.x) with two tools,
-`call_mcp_tool` and `ask_agent`, which call an MCP server and an A2A agent through their gateways. Smaller versions
-for FastMCP 4 and SDK 1.x are in [`examples/snippets`](examples/snippets).
+[`examples/sample_mcp_server`][sample-mcp-server] is a runnable MCP server (SDK 2.x) with two tools, `call_mcp_tool`
+and `ask_agent`, which call an MCP server and an A2A agent through their gateways. Smaller versions for FastMCP 4 and
+SDK 1.x are in [`examples/snippets`][snippets]. Build the images from the `python` folder of a checkout of the
+repository.
 
 ```sh
 docker build -f examples/sample_mcp_server/Dockerfile -t indykite-delegated-token-sample .
@@ -396,8 +394,8 @@ docker run -p 8000:8000 \
 The server accepts any `Host` header, as it would behind a gateway that reaches it by a name of its own. Set
 `ALLOWED_HOSTS`, such as `ALLOWED_HOSTS=sample-mcp:*`, to accept only those.
 
-[`examples/sample_a2a_agent`](examples/sample_a2a_agent) is a runnable A2A agent (a2a-sdk, MCP SDK 2.x) that does
-the same without a model. A message with a data part `{"mcp_tool": "<name>", "arguments": {...}}` calls that tool on
+[`examples/sample_a2a_agent`][sample-a2a-agent] is a runnable A2A agent (a2a-sdk, MCP SDK 2.x) that does the same
+without a model. A message with a data part `{"mcp_tool": "<name>", "arguments": {...}}` calls that tool on
 `TARGET_MCP_URL`; any other message is sent as text to the agent at `TARGET_AGENT_URL`. The reply is a completed task
 with one text artifact. `PUBLIC_URL` is the agent's URL in its card.
 
@@ -418,6 +416,12 @@ To check the chain against real gateways:
    `{"mcp_tool": "whoami"}` for an MCP target with such a tool.
 3. In the target's logs, or with the gateway's `whoami`, check that the target received `X-IK-Token` with the user,
    the sample agent's gateway and the target's gateway in the chain.
+
+<!-- absolute links, so that they also work on PyPI -->
+
+[sample-mcp-server]: https://github.com/indykite/indykite-delegated-token/tree/master/python/examples/sample_mcp_server
+[snippets]: https://github.com/indykite/indykite-delegated-token/tree/master/python/examples/snippets
+[sample-a2a-agent]: https://github.com/indykite/indykite-delegated-token/tree/master/python/examples/sample_a2a_agent
 
 ## Development
 

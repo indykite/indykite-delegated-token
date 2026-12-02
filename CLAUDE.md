@@ -7,7 +7,6 @@ same.
 Copilot reads this file and `.github/instructions/`. `.github/scripts/generate-copilot-instructions.sh` generates
 `.github/instructions/` from `.claude/rules/`.
 
-
 ## Writing
 
 Docs, docstrings, comments and log messages follow the style of the existing text:

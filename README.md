@@ -7,7 +7,7 @@ These packages let an agent or an MCP server forward the delegated token on its 
 so the token reaches every hop of the workflow.
 
 > [!WARNING]
-> Work in progress. The packages are not published yet.
+> Work in progress. The TypeScript package is not published to npm yet.
 
 ## Packages
 
