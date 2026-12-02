@@ -2,8 +2,8 @@
 name: Release
 
 # Publishes a package when release-please publishes its GitHub release ('release-notes.yaml'). Each job only reacts
-# to the tag prefix of its package: 'python/vX.Y.Z'.
-# A manual run is a dry run: it builds the Python package and runs the samples with it, and publishes nothing.
+# to the tag prefix of its package: 'python/vX.Y.Z' or 'typescript/vX.Y.Z'.
+# A manual run is a dry run: it builds both packages and runs the samples with them, and publishes nothing.
 on: # yamllint disable-line rule:truthy
   release:
     types: [published]
@@ -138,3 +138,151 @@ jobs:
             requirement="indykite-delegated-token[mcp,a2a] @ file://${DIST}/indykite_delegated_token-${VERSION}-py3-none-any.whl"
           fi
           scripts/smoke-test.sh "${requirement}" "${VERSION}"
+
+  #
+  # TypeScript: https://www.npmjs.com/package/@indykite/delegated-token
+  typescript-build:
+    name: Build TypeScript package
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'typescript/')
+    runs-on: ubuntu-slim
+    defaults:
+      run:
+        working-directory: typescript
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      version: ${{ steps.version.outputs.version }}
+      tarball: ${{ steps.version.outputs.tarball }}
+    steps:
+      - name: actions/checkout
+        uses: indykite/.github/.github/actions/git-checkout@master # actions/checkout with dynamic fetch-depth resolution
+
+      - name: setup/pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1 - https://github.com/pnpm/action-setup/releases
+        with:
+          package_json_file: typescript/package.json
+
+      - name: setup/node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 - https://github.com/actions/setup-node/releases
+        with:
+          node-version: "24"
+          cache: "pnpm"
+          cache-dependency-path: typescript/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # 'prepack' cleans and builds. The tarball is what the publish job uploads and the smoke test installs.
+      - name: Build
+        run: pnpm pack --pack-destination "${RUNNER_TEMP}/npm-dist"
+
+      - name: Check the version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          name=$(node -p 'require("./package.json").name')
+          version=$(node -p 'require("./package.json").version')
+          tarballs=("${RUNNER_TEMP}"/npm-dist/*.tgz)
+          if [[ ${#tarballs[@]} -ne 1 || ! -f "${tarballs[0]}" ]]; then
+            echo "::error::expected one tarball in ${RUNNER_TEMP}/npm-dist/"
+            exit 1
+          fi
+          if [[ -n "${TAG}" && "${TAG}" != "typescript/v${version}" ]]; then
+            echo "::error::the package has version ${version}, the release tag is ${TAG}"
+            exit 1
+          fi
+          {
+            echo "name=${name}"
+            echo "version=${version}"
+            echo "tarball=$(basename "${tarballs[0]}")"
+          } >> "${GITHUB_OUTPUT}"
+
+      - name: actions/upload-artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 - https://github.com/actions/upload-artifact/releases
+        with:
+          name: typescript-dist
+          path: ${{ runner.temp }}/npm-dist/
+          if-no-files-found: error
+
+  typescript-publish:
+    name: Publish TypeScript package to npm
+    needs: typescript-build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-slim
+    # npm trusts this repository, this workflow and this environment (trusted publishing), so no secret is needed.
+    # npm sets it up only for a package that exists, so a placeholder version was published by hand first.
+    # The environment only allows the 'typescript/v*' tags.
+    environment:
+      name: npm
+      url: https://www.npmjs.com/package/${{ needs.typescript-build.outputs.name }}/v/${{ needs.typescript-build.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write # trusted publishing, and the provenance attestation of the package
+    steps:
+      - name: setup/node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 - https://github.com/actions/setup-node/releases
+        with:
+          # npm 11.5.1 or later, for trusted publishing
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+
+      - name: actions/download-artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 - https://github.com/actions/download-artifact/releases
+        with:
+          name: typescript-dist
+          path: dist/
+
+      # npm, not pnpm: it publishes the tarball that was built and tested, and it supports trusted publishing.
+      # 'publishConfig' in package.json makes the package public and adds provenance.
+      - name: Publish
+        env:
+          TARBALL: ${{ needs.typescript-build.outputs.tarball }}
+        # './': without it, npm reads 'dist/<file>' as a GitHub repository
+        run: npm publish "./dist/${TARBALL}"
+
+  typescript-smoke-test:
+    name: Smoke test TypeScript package (Node ${{ matrix.node-version }})
+    needs: [typescript-build, typescript-publish]
+    # after a release, the version on npm; in a dry run, the package just built
+    if: >-
+      !cancelled() && needs.typescript-build.result == 'success' &&
+      (needs.typescript-publish.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-slim
+    strategy:
+      fail-fast: false
+      matrix:
+        # the samples run their TypeScript sources, which needs Node.js 24 or later
+        node-version: ["24", "26"]
+    defaults:
+      run:
+        working-directory: typescript
+    steps:
+      - name: actions/checkout
+        uses: indykite/.github/.github/actions/git-checkout@master # actions/checkout with dynamic fetch-depth resolution
+
+      - name: setup/node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0 - https://github.com/actions/setup-node/releases
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: actions/download-artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2 - https://github.com/actions/download-artifact/releases
+        with:
+          name: typescript-dist
+          path: ${{ runner.temp }}/dist/
+
+      - name: Install the package and run the samples with it
+        env:
+          VERSION: ${{ needs.typescript-build.outputs.version }}
+          TARBALL: ${{ needs.typescript-build.outputs.tarball }}
+          # a new version can take a few minutes to show on npm
+          INSTALL_ATTEMPTS: "30"
+          DIST: ${{ runner.temp }}/dist
+        run: |-
+          if [[ "${GITHUB_EVENT_NAME}" == "release" ]]; then
+            spec=${VERSION}
+          else
+            spec=file:${DIST}/${TARBALL}
+          fi
+          scripts/smoke-test.sh "${spec}" "${VERSION}"
