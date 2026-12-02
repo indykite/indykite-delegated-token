@@ -1,0 +1,2 @@
+# Keep the sdist to the package: the tests need files that are not in it (tests/_harness.py, the framework tests)
+prune tests
