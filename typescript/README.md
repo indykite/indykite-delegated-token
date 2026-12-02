@@ -3,9 +3,6 @@
 TypeScript package (ES modules with type definitions) for the delegated token propagation of the IndyKite Agent
 Gateway.
 
-> [!WARNING]
-> Work in progress, not published to npm yet.
-
 The agent gateway in front of an MCP server or an A2A agent sends the workflow's delegated token in the `X-IK-Token`
 header. When that server or agent calls another MCP server or A2A agent through the next gateway, the call must carry
 the token too. This package does both halves:
@@ -150,7 +147,7 @@ await client.close();
 
 > [!IMPORTANT]
 > **Connect MCP clients inside the tool call, and do not share them between requests**, as the
-> [sample](examples/sample-mcp-server/server.ts) does. Each request carries the token of the call that sent it, so a
+> [sample][sample-mcp-server-code] does. Each request carries the token of the call that sent it, so a
 > client connected outside a request sends `initialize` without the token, and a gateway answers it with 401, as the
 > MCP authorization spec requires for every request. A client shared between tool calls sends its GET stream and its
 > closing DELETE with the token of the call that opened or closed it, also after that call's request has ended.
@@ -329,9 +326,10 @@ package does not test the Koa, Fastify and xmcp snippets.
 
 ## Examples
 
-[`examples/sample-mcp-server`](examples/sample-mcp-server) is a runnable MCP server (SDK 2.x, Express) whose tools
+[`examples/sample-mcp-server`][sample-mcp-server] is a runnable MCP server (SDK 2.x, Express) whose tools
 `call_mcp_tool` and `ask_agent` call an MCP server and an A2A agent through their gateways, like the Python sample.
-[`examples/snippets`](examples/snippets) has smaller versions for Hono with SDK 1.x and for `mcp-handler`.
+[`examples/snippets`][snippets] has smaller versions for Hono with SDK 1.x and for `mcp-handler`. Build the images
+from the `typescript` folder of a checkout of the repository.
 
 ```sh
 docker build -f examples/sample-mcp-server/Dockerfile -t indykite-delegated-token-sample .
@@ -343,7 +341,7 @@ docker run -p 8000:8000 \
 
 The server listens on `HOST`:`PORT` (default `0.0.0.0:8000`) and answers `GET /healthz`.
 
-[`examples/sample-a2a-agent`](examples/sample-a2a-agent) is a runnable A2A agent (`@a2a-js/sdk`, MCP SDK 2.x) that
+[`examples/sample-a2a-agent`][sample-a2a-agent] is a runnable A2A agent (`@a2a-js/sdk`, MCP SDK 2.x) that
 does the same without a model. A message with a data part `{"mcp_tool": "<name>", "arguments": {...}}` calls that tool
 on `TARGET_MCP_URL`; any other message is sent as text to the agent at `TARGET_AGENT_URL`. The reply is a completed
 task with one text artifact. `PUBLIC_URL` is the agent's URL in its card (default `http://localhost:<PORT>`).
@@ -366,6 +364,13 @@ To check the chain against real gateways:
    `{"mcp_tool": "whoami"}` for an MCP target with such a tool.
 3. In the target's logs, or with the gateway's `whoami`, check that the target received `X-IK-Token` with the user,
    the sample agent's gateway and the target's gateway in the chain.
+
+<!-- absolute links, so that they also work on npm -->
+
+[sample-mcp-server]: https://github.com/indykite/indykite-delegated-token/tree/master/typescript/examples/sample-mcp-server
+[sample-mcp-server-code]: https://github.com/indykite/indykite-delegated-token/blob/master/typescript/examples/sample-mcp-server/server.ts
+[snippets]: https://github.com/indykite/indykite-delegated-token/tree/master/typescript/examples/snippets
+[sample-a2a-agent]: https://github.com/indykite/indykite-delegated-token/tree/master/typescript/examples/sample-a2a-agent
 
 ## Development
 
