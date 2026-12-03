@@ -81,6 +81,6 @@ CI tests Node.js 22, 24 and 26. Corepack provides the pnpm version from `package
 - The images install the package from a `pnpm pack` tarball and run the examples with `node server.ts`, without a
   build. Use only TypeScript syntax that Node.js can strip: no `enum`, no `namespace`, no parameter properties.
   Relative imports in the examples end in `.ts`.
-- The examples import the package by its name (`@indykite/delegated-token/fetch`). `paths` in `tsconfig.json` maps
+- The examples import the package by its name (`@indykiteone/delegated-token/fetch`). `paths` in `tsconfig.json` maps
   these names to `src/`, so tsc checks the examples against the source.
 - The code blocks in `README.md` show the same API as the examples. Change them together.

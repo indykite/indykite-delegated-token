@@ -52,9 +52,9 @@ import {
   type RequestContext,
 } from "@a2a-js/sdk/server";
 import { agentCardHandler, jsonRpcHandler, restHandler, UserBuilder } from "@a2a-js/sdk/server/express";
-import { delegatedTokenClientOptions } from "@indykite/delegated-token/a2a";
-import { delegatedToken } from "@indykite/delegated-token/express";
-import { delegatedTokenFetch, ExtensionRegistry } from "@indykite/delegated-token/fetch";
+import { delegatedTokenClientOptions } from "@indykiteone/delegated-token/a2a";
+import { delegatedToken } from "@indykiteone/delegated-token/express";
+import { delegatedTokenFetch, ExtensionRegistry } from "@indykiteone/delegated-token/fetch";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import express, { type Express } from "express";
 

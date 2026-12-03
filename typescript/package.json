@@ -1,5 +1,5 @@
 {
-  "name": "@indykite/delegated-token",
+  "name": "@indykiteone/delegated-token",
   "version": "0.1.0",
   "description": "IndyKite delegated token propagation for AI agents and MCP servers",
   "keywords": [

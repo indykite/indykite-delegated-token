@@ -140,7 +140,7 @@ jobs:
           scripts/smoke-test.sh "${requirement}" "${VERSION}"
 
   #
-  # TypeScript: https://www.npmjs.com/package/@indykite/delegated-token
+  # TypeScript: https://www.npmjs.com/package/@indykiteone/delegated-token
   typescript-build:
     name: Build TypeScript package
     if: github.event_name == 'workflow_dispatch' || startsWith(github.event.release.tag_name, 'typescript/')
