@@ -14,19 +14,19 @@ the token too. This package does both halves:
 ## Installation
 
 ```sh
-npm install @indykite/delegated-token
+npm install @indykiteone/delegated-token
 ```
 
 Node.js 22+, no dependencies.
 
-| Entry point                             | Contents                                     | Works with                       |
-| --------------------------------------- | -------------------------------------------- | -------------------------------- |
-| `@indykite/delegated-token`             | `getDelegatedToken()`, `runWithToken()`, ... | -                                |
-| `@indykite/delegated-token/express`     | `delegatedToken()` middleware                | Express 4 and 5, `@a2a-js/sdk`   |
-| `@indykite/delegated-token/hono`        | `delegatedToken()` middleware                | Hono 4                           |
-| `@indykite/delegated-token/mcp-handler` | `withDelegatedToken(handler)`                | Vercel `mcp-handler` 1.x and 2.x |
-| `@indykite/delegated-token/fetch`       | `delegatedTokenFetch()`, `redirectGuard()`   | MCP TypeScript SDK 1.x and 2.x   |
-| `@indykite/delegated-token/a2a`         | `delegatedTokenClientOptions()`              | `@a2a-js/sdk` 1.3+               |
+| Entry point                                | Contents                                     | Works with                       |
+| ------------------------------------------ | -------------------------------------------- | -------------------------------- |
+| `@indykiteone/delegated-token`             | `getDelegatedToken()`, `runWithToken()`, ... | -                                |
+| `@indykiteone/delegated-token/express`     | `delegatedToken()` middleware                | Express 4 and 5, `@a2a-js/sdk`   |
+| `@indykiteone/delegated-token/hono`        | `delegatedToken()` middleware                | Hono 4                           |
+| `@indykiteone/delegated-token/mcp-handler` | `withDelegatedToken(handler)`                | Vercel `mcp-handler` 1.x and 2.x |
+| `@indykiteone/delegated-token/fetch`       | `delegatedTokenFetch()`, `redirectGuard()`   | MCP TypeScript SDK 1.x and 2.x   |
+| `@indykiteone/delegated-token/a2a`         | `delegatedTokenClientOptions()`              | `@a2a-js/sdk` 1.3+               |
 
 The middlewares and the `fetch` wrapper import no SDK, so they work with both MCP SDK 1.x (`@modelcontextprotocol/sdk`)
 and 2.x (`@modelcontextprotocol/server`, `@modelcontextprotocol/client`).
@@ -39,8 +39,8 @@ and 2.x (`@modelcontextprotocol/server`, `@modelcontextprotocol/client`).
 
 ```ts
 import { createMcpExpressApp } from "@modelcontextprotocol/express";
-import { getDelegatedToken } from "@indykite/delegated-token";
-import { delegatedToken } from "@indykite/delegated-token/express";
+import { getDelegatedToken } from "@indykiteone/delegated-token";
+import { delegatedToken } from "@indykiteone/delegated-token/express";
 
 const app = createMcpExpressApp();
 app.use(delegatedToken());
@@ -53,7 +53,7 @@ app.post("/mcp", async (req, res) => {
 
 ```ts
 import { Hono } from "hono";
-import { delegatedToken } from "@indykite/delegated-token/hono";
+import { delegatedToken } from "@indykiteone/delegated-token/hono";
 
 const app = new Hono();
 app.use(delegatedToken());
@@ -63,7 +63,7 @@ app.use(delegatedToken());
 
 ```ts
 import { createMcpHandler } from "mcp-handler";
-import { withDelegatedToken } from "@indykite/delegated-token/mcp-handler";
+import { withDelegatedToken } from "@indykiteone/delegated-token/mcp-handler";
 
 const handler = withDelegatedToken(
   createMcpHandler((server) => {
@@ -82,7 +82,7 @@ argument (`extra` in SDK 1.x, `ctx` in SDK 2.x). This is the case for the legacy
 which relays messages through Redis; alternatively set `disableSse: true`.
 
 ```ts
-import { runWithToken, tokenFromContext } from "@indykite/delegated-token";
+import { runWithToken, tokenFromContext } from "@indykiteone/delegated-token";
 
 server.registerTool("my_tool", { description: "..." }, (ctx) =>
   runWithToken(tokenFromContext(ctx), () => callTargets()),
@@ -97,7 +97,7 @@ An A2A agent built with `@a2a-js/sdk` is an Express app. Mount `delegatedToken()
 ```ts
 import { agentCardHandler, jsonRpcHandler, restHandler, UserBuilder } from "@a2a-js/sdk/server/express";
 import express from "express";
-import { delegatedToken } from "@indykite/delegated-token/express";
+import { delegatedToken } from "@indykiteone/delegated-token/express";
 
 const app = express();
 app.use(delegatedToken({ stripHeader: true }));
@@ -137,7 +137,7 @@ refuses the call.
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client"; // SDK 2.x
 // import { Client } from "@modelcontextprotocol/sdk/client/index.js";                         // SDK 1.x
 // import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { delegatedTokenFetch } from "@indykite/delegated-token/fetch";
+import { delegatedTokenFetch } from "@indykiteone/delegated-token/fetch";
 
 const client = new Client({ name: "my-server", version: "1.0.0" });
 await client.connect(new StreamableHTTPClientTransport(new URL(TARGET_MCP_URL), { fetch: delegatedTokenFetch() }));
@@ -156,7 +156,7 @@ await client.close();
 
 ```ts
 import { ClientFactory } from "@a2a-js/sdk/client";
-import { delegatedTokenClientOptions } from "@indykite/delegated-token/a2a";
+import { delegatedTokenClientOptions } from "@indykiteone/delegated-token/a2a";
 
 const client = await new ClientFactory(delegatedTokenClientOptions()).createFromUrl(TARGET_AGENT_URL);
 ```

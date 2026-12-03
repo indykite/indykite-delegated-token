@@ -15,8 +15,8 @@
 // Hono and the MCP TypeScript SDK 1.x: a tool that calls another MCP server with the delegated token.
 
 import { serve } from "@hono/node-server";
-import { delegatedTokenFetch } from "@indykite/delegated-token/fetch";
-import { delegatedToken } from "@indykite/delegated-token/hono";
+import { delegatedTokenFetch } from "@indykiteone/delegated-token/fetch";
+import { delegatedToken } from "@indykiteone/delegated-token/hono";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";

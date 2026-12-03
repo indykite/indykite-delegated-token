@@ -15,8 +15,8 @@
 // Vercel `mcp-handler` in a Next.js route (`app/[transport]/route.ts`): a tool that calls another MCP server with
 // the delegated token.
 
-import { delegatedTokenFetch } from "@indykite/delegated-token/fetch";
-import { withDelegatedToken } from "@indykite/delegated-token/mcp-handler";
+import { delegatedTokenFetch } from "@indykiteone/delegated-token/fetch";
+import { withDelegatedToken } from "@indykiteone/delegated-token/mcp-handler";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";

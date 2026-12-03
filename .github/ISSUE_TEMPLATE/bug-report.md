@@ -12,8 +12,8 @@ Thank you for reporting a possible bug in an IndyKite delegated token package.
 
 Please fill in as much of the template below as you can.
 
-Package: indykite-delegated-token (Python) or @indykite/delegated-token (TypeScript)
-Package version: `pip show indykite-delegated-token` or `npm ls @indykite/delegated-token`
+Package: indykite-delegated-token (Python) or @indykiteone/delegated-token (TypeScript)
+Package version: `pip show indykite-delegated-token` or `npm ls @indykiteone/delegated-token`
 Runtime version: `python --version` or `node --version`
 Framework: the agent or MCP framework involved (A2A SDK, MCP SDK, ...) and its version
 -->

@@ -14,7 +14,7 @@ so the token reaches every hop of the workflow.
 | Language | Folder | Package | Registry | Release tag |
 | --- | --- | --- | --- | --- |
 | Python | [`python/`](python/) | `indykite-delegated-token` | PyPI | `python/vX.Y.Z` |
-| TypeScript, JavaScript | [`typescript/`](typescript/) | `@indykite/delegated-token` | npm | `typescript/vX.Y.Z` |
+| TypeScript, JavaScript | [`typescript/`](typescript/) | `@indykiteone/delegated-token` | npm | `typescript/vX.Y.Z` |
 
 All packages implement the same extension: the same header, the same discovery and the same rules.
 A change to the behavior is made in every language in the same pull request.

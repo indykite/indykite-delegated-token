@@ -23,7 +23,7 @@
     },
     "typescript": {
       "release-type": "node",
-      "package-name": "@indykite/delegated-token",
+      "package-name": "@indykiteone/delegated-token",
       "component": "typescript",
       "initial-version": "0.1.0"
     }

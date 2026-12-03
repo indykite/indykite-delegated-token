@@ -28,9 +28,9 @@ import { randomUUID } from "node:crypto";
 
 import { SendMessageRequest } from "@a2a-js/sdk";
 import { ClientFactory } from "@a2a-js/sdk/client";
-import { delegatedTokenClientOptions } from "@indykite/delegated-token/a2a";
-import { delegatedToken } from "@indykite/delegated-token/express";
-import { delegatedTokenFetch, ExtensionRegistry } from "@indykite/delegated-token/fetch";
+import { delegatedTokenClientOptions } from "@indykiteone/delegated-token/a2a";
+import { delegatedToken } from "@indykiteone/delegated-token/express";
+import { delegatedTokenFetch, ExtensionRegistry } from "@indykiteone/delegated-token/fetch";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { createMcpExpressApp } from "@modelcontextprotocol/express";
 import { NodeStreamableHTTPServerTransport } from "@modelcontextprotocol/node";
