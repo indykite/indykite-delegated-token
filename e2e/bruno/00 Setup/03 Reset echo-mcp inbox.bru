@@ -1,0 +1,17 @@
+meta {
+  name: Reset echo-mcp inbox
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{echoMcpHost}}/inbox/reset
+  body: none
+  auth: none
+}
+
+script:post-response {
+  test("Status code is 2xx", function () {
+    expect(res.status).to.be.within(200, 299);
+  });
+}

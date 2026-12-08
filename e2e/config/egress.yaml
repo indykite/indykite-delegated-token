@@ -1,0 +1,5 @@
+---
+# Egress of the gateways and the token service. Every service of the rig is in the compose network, on plain HTTP.
+egress:
+  allow_private_networks: true
+  allow_plain_http: true

@@ -1,0 +1,33 @@
+meta {
+  name: Read echo-a2a inbox
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{echoA2aHost}}/inbox
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const { newest, header, expectChain } = require("./lib/e2e.js");
+  const entry = newest(res.body, "SendMessage");
+
+  test("The target received the SendMessage call", function () {
+    expect(res.status).to.equal(200);
+    expect(entry).to.be.an("object");
+  });
+
+  test("X-IK-Token carries the full chain", function () {
+    expectChain(expect, header(entry, "x-ik-token"), {
+      issuer: bru.getEnvVar("tokenServiceIssuer"),
+      user: bru.getEnvVar("user"),
+      actors: [bru.getEnvVar("echoA2aClientId"), bru.getEnvVar("gwMcpClientId")],
+    });
+  });
+
+  test("The target is told about the delegated token extension", function () {
+    expect(header(entry, "a2a-extensions")).to.equal(bru.getEnvVar("extensionUri"));
+  });
+}

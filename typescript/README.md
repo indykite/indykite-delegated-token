@@ -235,12 +235,14 @@ the handler returned:
 ```ts
 const mcp = await createMCPClient({ transport: { type: "http", url: TARGET_MCP_URL, fetch: delegatedTokenFetch() } });
 const close = () => mcp.close(); // on every way out: `onEnd` does not run on error or abort
+request.signal.addEventListener("abort", close); // the caller disconnected: no callback runs
 try {
   const result = streamText({
     model,
     tools: await mcp.tools(),
     stopWhen: stepCountIs(3),
     prompt,
+    abortSignal: request.signal,
     onEnd: close,
     onError: close,
     onAbort: close,

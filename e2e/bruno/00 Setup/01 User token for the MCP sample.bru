@@ -1,0 +1,24 @@
+meta {
+  name: User token for the MCP sample
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{fakesHost}}/token
+  body: formUrlEncoded
+  auth: none
+}
+
+body:form-urlencoded {
+  grant_type: password
+  username: {{user}}
+  audience: {{gwMcpClientId}}
+}
+
+script:post-response {
+  test("Status code is 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  bru.setVar("mcpUserToken", res.body.access_token);
+}

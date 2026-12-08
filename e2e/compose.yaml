@@ -1,0 +1,210 @@
+---
+# E2E rig: the sample MCP server and A2A agent of one language, each behind an agent gateway, call echo targets
+# through their own gateways. See 'README.md'.
+#
+# Shared services have no profile. The services of a language are in the profile named after it:
+#   docker compose --profile typescript up --build --wait
+#
+# Ports published on 127.0.0.1, for the Bruno tests:
+#   18080 fakes, 18081 echo-mcp, 18082 echo-a2a
+#   18890 gw-mcp-ts, 18891 gw-agent-ts
+#   18892 gw-mcp-py, 18893 gw-agent-py
+#
+# The client secrets and keys are test values of the rig, used nowhere else.
+name: indykite-delegated-token-e2e
+
+x-healthcheck: &healthcheck
+  interval: 2s
+  timeout: 2s
+  retries: 30
+
+x-gateway: &gateway
+  image: ${IAG_GATEWAY_IMAGE:?set in .env}
+  command: ["--config=/app/config/gateway.yaml"]
+  volumes: ["./config:/app/config:ro"]
+  healthcheck:
+    !!merge <<: *healthcheck
+    test: ["CMD", "/bin/http_health_probe", "http://localhost:9080/healthz"]
+  depends_on:
+    fakes: {condition: service_healthy}
+    token-service: {condition: service_healthy}
+
+# The image of 'fakes/': the fakes and the echo targets
+x-fakes: &fakes
+  build: fakes
+  image: indykite-delegated-token-e2e-fakes
+  healthcheck:
+    !!merge <<: *healthcheck
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz')"]
+
+# The targets of every sample: they reach the echo targets through the echo gateways
+x-target-env: &target-env
+  TARGET_MCP_URL: http://gw-echo-mcp:8888/mcp
+  TARGET_AGENT_URL: http://gw-echo-a2a:8888
+  ALLOW_HTTP: "1"
+
+x-sample-depends-on: &sample-depends-on
+  gw-echo-mcp: {condition: service_healthy}
+  gw-echo-a2a: {condition: service_healthy}
+
+services:
+  #
+  # Shared
+  fakes:
+    !!merge <<: *fakes
+    environment:
+      ISSUER: http://fakes:8080
+      # one client per gateway, the client id is the gateway name
+      CLIENTS: >- # skipcq: SCT-A000
+        gw-echo-mcp:gw-echo-mcp-secret gw-echo-a2a:gw-echo-a2a-secret
+        gw-mcp-ts:gw-mcp-ts-secret gw-agent-ts:gw-agent-ts-secret
+        gw-mcp-py:gw-mcp-py-secret gw-agent-py:gw-agent-py-secret
+    ports: ["127.0.0.1:18080:8080"]
+
+  token-service:
+    image: ${IAG_TOKEN_SERVICE_IMAGE:?set in .env}
+    command: ["--config=/app/config/token-service.yaml"]
+    volumes: ["./config:/app/config:ro"]
+    healthcheck:
+      !!merge <<: *healthcheck
+      test: ["CMD", "/bin/http_health_probe", "http://localhost:9080/healthz"]
+    depends_on:
+      fakes: {condition: service_healthy}
+
+  echo-mcp:
+    !!merge <<: *fakes
+    command: ["python", "echo.py", "mcp"]
+    ports: ["127.0.0.1:18081:8080"]
+
+  echo-a2a:
+    !!merge <<: *fakes
+    command: ["python", "echo.py", "a2a"]
+    ports: ["127.0.0.1:18082:8080"]
+
+  gw-echo-mcp:
+    !!merge <<: *gateway
+    environment:
+      JARVIS_SERVICE_BASE_URL: http://gw-echo-mcp:8888/mcp
+      JARVIS_PROTECTED_AGENT_PROTOCOL: mcp
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://echo-mcp:8080/mcp
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: gw-echo-mcp
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: gw-echo-mcp-secret # skipcq: SCT-A000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES: gw-echo-mcp
+    depends_on:
+      fakes: {condition: service_healthy}
+      token-service: {condition: service_healthy}
+      echo-mcp: {condition: service_healthy}
+
+  gw-echo-a2a:
+    !!merge <<: *gateway
+    environment:
+      JARVIS_SERVICE_BASE_URL: http://gw-echo-a2a:8888
+      JARVIS_PROTECTED_AGENT_PROTOCOL: a2a
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://echo-a2a:8080
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: gw-echo-a2a
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: gw-echo-a2a-secret # skipcq: SCT-A000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES: gw-echo-a2a
+    depends_on:
+      fakes: {condition: service_healthy}
+      token-service: {condition: service_healthy}
+      echo-a2a: {condition: service_healthy}
+
+  #
+  # TypeScript
+  sample-mcp-ts:
+    profiles: [typescript]
+    build: {context: ../typescript, dockerfile: examples/sample-mcp-server/Dockerfile}
+    environment: *target-env
+    healthcheck:
+      !!merge <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    depends_on: *sample-depends-on
+
+  gw-mcp-ts:
+    !!merge <<: *gateway
+    profiles: [typescript]
+    environment:
+      JARVIS_SERVICE_BASE_URL: http://gw-mcp-ts:8888/mcp
+      JARVIS_PROTECTED_AGENT_PROTOCOL: mcp
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://sample-mcp-ts:8000/mcp
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: gw-mcp-ts
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: gw-mcp-ts-secret # skipcq: SCT-A000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES: gw-mcp-ts
+    ports: ["127.0.0.1:18890:8888"]
+    depends_on:
+      sample-mcp-ts: {condition: service_healthy}
+
+  sample-agent-ts:
+    profiles: [typescript]
+    build: {context: ../typescript, dockerfile: examples/sample-a2a-agent/Dockerfile}
+    environment:
+      !!merge <<: *target-env
+      PUBLIC_URL: http://gw-agent-ts:8888
+    healthcheck:
+      !!merge <<: *healthcheck
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    depends_on: *sample-depends-on
+
+  gw-agent-ts:
+    !!merge <<: *gateway
+    profiles: [typescript]
+    environment:
+      JARVIS_SERVICE_BASE_URL: http://gw-agent-ts:8888
+      JARVIS_PROTECTED_AGENT_PROTOCOL: a2a
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://sample-agent-ts:8000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: gw-agent-ts
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: gw-agent-ts-secret # skipcq: SCT-A000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES: gw-agent-ts
+    ports: ["127.0.0.1:18891:8888"]
+    depends_on:
+      sample-agent-ts: {condition: service_healthy}
+
+  #
+  # Python
+  sample-mcp-py:
+    profiles: [python]
+    build: {context: ../python, dockerfile: examples/sample_mcp_server/Dockerfile}
+    environment: *target-env
+    healthcheck:
+      !!merge <<: *healthcheck
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+    depends_on: *sample-depends-on
+
+  gw-mcp-py:
+    !!merge <<: *gateway
+    profiles: [python]
+    environment:
+      JARVIS_SERVICE_BASE_URL: http://gw-mcp-py:8888/mcp
+      JARVIS_PROTECTED_AGENT_PROTOCOL: mcp
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://sample-mcp-py:8000/mcp
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: gw-mcp-py
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: gw-mcp-py-secret # skipcq: SCT-A000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES: gw-mcp-py
+    ports: ["127.0.0.1:18892:8888"]
+    depends_on:
+      sample-mcp-py: {condition: service_healthy}
+
+  sample-agent-py:
+    profiles: [python]
+    build: {context: ../python, dockerfile: examples/sample_a2a_agent/Dockerfile}
+    environment:
+      !!merge <<: *target-env
+      PUBLIC_URL: http://gw-agent-py:8888
+    healthcheck:
+      !!merge <<: *healthcheck
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+    depends_on: *sample-depends-on
+
+  gw-agent-py:
+    !!merge <<: *gateway
+    profiles: [python]
+    environment:
+      JARVIS_SERVICE_BASE_URL: http://gw-agent-py:8888
+      JARVIS_PROTECTED_AGENT_PROTOCOL: a2a
+      JARVIS_PROTECTED_AGENT_BASE_URL: http://sample-agent-py:8000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_ID: gw-agent-py
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_CLIENT_SECRET: gw-agent-py-secret # skipcq: SCT-A000
+      JARVIS_PROTECTED_AGENT_AUTHENTICATION_AUDIENCES: gw-agent-py
+    ports: ["127.0.0.1:18893:8888"]
+    depends_on:
+      sample-agent-py: {condition: service_healthy}

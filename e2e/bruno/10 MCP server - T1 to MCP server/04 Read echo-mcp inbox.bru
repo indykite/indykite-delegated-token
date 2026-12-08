@@ -1,0 +1,29 @@
+meta {
+  name: Read echo-mcp inbox
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{echoMcpHost}}/inbox
+  body: none
+  auth: none
+}
+
+script:post-response {
+  const { newest, header, expectChain } = require("./lib/e2e.js");
+  const entry = newest(res.body, "tools/call");
+
+  test("The target received the tools/call call", function () {
+    expect(res.status).to.equal(200);
+    expect(entry).to.be.an("object");
+  });
+
+  test("X-IK-Token carries the full chain", function () {
+    expectChain(expect, header(entry, "x-ik-token"), {
+      issuer: bru.getEnvVar("tokenServiceIssuer"),
+      user: bru.getEnvVar("user"),
+      actors: [bru.getEnvVar("echoMcpClientId"), bru.getEnvVar("gwMcpClientId")],
+    });
+  });
+}

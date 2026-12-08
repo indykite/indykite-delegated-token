@@ -14,3 +14,9 @@ typescript:
   - *shared
   - "typescript/**"
   - ".github/workflows/typescript.yaml"
+
+# The e2e rig: runs the e2e tests of every language
+e2e:
+  - *shared
+  - "e2e/**"
+  - ".github/workflows/e2e.yaml"

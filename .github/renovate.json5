@@ -37,6 +37,25 @@
       "groupName": "typescript agent frameworks",
       "groupSlug": "typescript-agent-frameworks",
       "commitMessagePrefix": "chore(typescript): "
+    },
+    {
+      "description": "E2E: the IAG images, one PR for both",
+      "matchFileNames": ["e2e/**"],
+      "groupName": "e2e rig",
+      "groupSlug": "e2e",
+      "commitMessagePrefix": "chore(e2e): "
+    }
+  ],
+  "customManagers": [
+    {
+      // The IAG images in 'e2e/.env', each after its '# renovate:' comment: 'name:version@digest'.
+      // The images are released apart, so each has its own version.
+      "customType": "regex",
+      "description": "E2E: the version and digest of the IAG images",
+      "managerFilePatterns": ["/^e2e/\\.env$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\w+=\\S+?:(?<currentValue>[^\\s@]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ]
     }
   ]
 }
