@@ -1,7 +1,7 @@
 # Fakes of the e2e rig: the mock identity provider and platform stub ('fakes.py'), and the echo targets ('echo.py').
 # The default command runs the fakes; 'python echo.py <mcp|a2a>' runs an echo target.
 # Images are pinned by digest, Renovate keeps them up to date.
-FROM python:3.13-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+FROM python:3.15-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a
 
 WORKDIR /app
 COPY requirements.txt ./
